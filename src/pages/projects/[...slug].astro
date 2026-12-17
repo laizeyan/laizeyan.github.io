@@ -35,15 +35,19 @@ const hasLink = Boolean(project.data.url || project.data.repo);
           )
         }
         {
-          hasLink && (
-            <a
-              class="project-link"
-              href={linkFor(project)}
-              target="_blank"
-              rel="noopener"
-            >
-              {project.data.url ? "访问项目 →" : "查看仓库 →"}
-            </a>
+          project.data.private && !project.data.url ? (
+            <span class="project-link private-label">私有仓库</span>
+          ) : (
+            hasLink && (
+              <a
+                class="project-link"
+                href={linkFor(project)}
+                target="_blank"
+                rel="noopener"
+              >
+                {project.data.url ? "访问项目 →" : "查看仓库 →"}
+              </a>
+            )
           )
         }
       </div>
@@ -113,6 +117,15 @@ const hasLink = Boolean(project.data.url || project.data.repo);
 
   .project-link:active {
     transform: scale(0.98);
+  }
+
+  .private-label {
+    color: var(--text-muted);
+    cursor: default;
+  }
+
+  .private-label:hover {
+    text-decoration: none;
   }
 
   .lead {

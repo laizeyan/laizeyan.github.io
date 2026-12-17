@@ -1,0 +1,79 @@
+---
+import { getCollection } from "astro:content";
+import Base from "../layouts/Base.astro";
+import { columnOf } from "../utils/columns";
+
+// AI 日报独立栏目：只列 ai-daily-* 日报，避免日更淹没博客主列表
+const posts = (await getCollection("blog", ({ data }) => !data.draft))
+  .filter((post) => columnOf(post.id) === "daily")
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+
+const formatDate = (d: Date) =>
+  d.toLocaleDateString("zh-CN", {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  });
+---
+
+<Base
+  title="AI 日报 · Ze'Yan"
+  description="每日 AI 与科技热点精选：AI、agent、harness、GitHub 热门 AI 项目与工具类动态。"
+>
+  <header class="page-head reveal">
+    <p class="section-kicker">每日栏目</p>
+    <h1>AI 日报</h1>
+    <p class="lead page-lead">
+      每天一篇，精选社交媒体与 YouTube 上的 AI、agent、harness、GitHub
+      热门 AI 项目与工具类热点，附原始来源链接。
+    </p>
+  </header>
+
+  <hr class="rule" />
+
+  {
+    posts.length > 0 ? (
+      <ol class="toc reveal">
+        {posts.map((post, i) => (
+          <li class="toc-item">
+            <span class="toc-idx" aria-hidden="true">
+              {String(i + 1).padStart(2, "0")}
+            </span>
+            <time class="toc-date">{formatDate(post.data.pubDate)}</time>
+            <div class="toc-main">
+              <a class="toc-title" href={`/blog/${post.id}`}>
+                {post.data.title}
+              </a>
+              <p class="toc-desc">{post.data.description}</p>
+            </div>
+            <div class="toc-tags">
+              {post.data.tags.map((tag) => (
+                <a class="tag" href={`/tags/${tag}`}>
+                  {tag}
+                </a>
+              ))}
+            </div>
+          </li>
+        ))}
+      </ol>
+    ) : (
+      <p class="daily-empty reveal">
+        日报筹备中，第一期很快就来。可以先去
+        <a href="/blog">博客</a>
+        看看其他文章。
+      </p>
+    )
+  }
+</Base>
+
+<style>
+  .daily-empty {
+    color: var(--text-muted);
+    font-size: 0.98rem;
+    padding: 32px 0;
+  }
+
+  .daily-empty a {
+    color: var(--accent);
+  }
+</style>

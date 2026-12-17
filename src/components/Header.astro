@@ -4,6 +4,7 @@ import ThemeToggle from "./ThemeToggle.astro";
 const primaryNav = [
   { href: "/", label: "首页" },
   { href: "/blog", label: "博客" },
+  { href: "/daily", label: "日报" },
   { href: "/projects", label: "项目" },
   { href: "/trending", label: "热榜" },
   { href: "/tools", label: "工具" },
@@ -297,4 +298,5 @@ const issueDate = new Date().toLocaleDateString("zh-CN", {
     .nav-link {
       font-size: 0.86rem;
     }
+  }
 </style>

@@ -1,0 +1,126 @@
+---
+// src/components/AuthorCard.astro
+// 文章末尾的作者信息块；AI 日报额外带 AI 生成署名说明。
+interface Props {
+  /** 是否为 AI 日报（ai-daily-*），是则展示 AI 生成署名 */
+  aiGenerated?: boolean;
+}
+
+const { aiGenerated = false } = Astro.props;
+---
+
+<aside class="author-card" aria-label="关于作者">
+  <span class="author-letter" aria-hidden="true">Z</span>
+  <div class="author-body">
+    <p class="author-name">
+      <a href="/about">Ze'Yan</a>
+      <span class="author-role">AI 驱动的全栈工程师</span>
+    </p>
+    <p class="author-bio">
+      关注智能体工作流、Linux 与 Web
+      开发，喜欢把复杂的想法做成简洁、可维护、可复现的系统。
+      <a href="/about">更多关于我 →</a>
+    </p>
+    {
+      aiGenerated && (
+        <p class="author-ai-note">
+          本文由 AI 每日抓取公开热点整理生成，来源链接附于文内；热度与数字以原始来源为准，重要信息请以原文核对。
+        </p>
+      )
+    }
+  </div>
+</aside>
+
+<style>
+  .author-card {
+    display: flex;
+    gap: 18px;
+    align-items: flex-start;
+    margin-top: 32px;
+    padding: 22px;
+    background-color: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--accent);
+    border-radius: 4px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .author-letter {
+    flex: none;
+    width: 52px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--serif);
+    font-weight: 700;
+    font-size: 1.6rem;
+    color: var(--accent-contrast);
+    background-color: var(--accent);
+    border-radius: 4px;
+    position: relative;
+  }
+
+  .author-letter::after {
+    content: "";
+    position: absolute;
+    inset: 3px;
+    border: 1px solid color-mix(in srgb, var(--accent-contrast) 25%, transparent);
+    border-radius: 2px;
+    pointer-events: none;
+  }
+
+  .author-body {
+    min-width: 0;
+  }
+
+  .author-name {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: 1.15rem;
+    font-weight: 700;
+  }
+
+  .author-name a {
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .author-name a:hover {
+    color: var(--accent);
+  }
+
+  .author-role {
+    margin-left: 10px;
+    font-family: var(--sans);
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    color: var(--accent-2);
+    font-weight: 600;
+  }
+
+  .author-bio {
+    margin: 6px 0 0;
+    color: var(--text-muted);
+    font-size: 0.92rem;
+    line-height: 1.7;
+  }
+
+  .author-bio a {
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  .author-bio a:hover {
+    text-decoration: underline;
+  }
+
+  .author-ai-note {
+    margin: 10px 0 0;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    line-height: 1.7;
+  }
+</style>

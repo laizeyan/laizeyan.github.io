@@ -22,6 +22,8 @@ const projects = defineCollection({
     slug: z.string().optional(),
     url: z.string().optional(),
     repo: z.string().optional(),
+    // 私有仓库：为 true 时不渲染仓库外链，只显示「私有仓库」标注
+    private: z.boolean().default(false),
     tags: z.array(z.string()).default([]),
     cover: z.string().optional(),
     date: z.coerce.date(),

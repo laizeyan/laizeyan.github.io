@@ -1,8 +1,19 @@
 ---
 // src/components/Giscus.astro
 // 基于 GitHub Discussions 的轻量零服务评论系统，支持明暗主题动态跟随
+//
+// 评论区开关：默认关闭。giscus GitHub App 尚未安装到本仓库时，
+// 访客会看到「giscus is not installed on this repository」报错，
+// 所以在完成下面三步之前不要打开：
+//   1. 到 https://github.com/apps/giscus 把 giscus App 安装到 laizeyan/laizeyan.github.io
+//   2. 确认仓库已开启 Discussions，并有 General 分类
+//   3. 核对下方脚本里的 data-repo-id / data-category-id 与 giscus.app 配置页一致
+// 完成后把 GISCUS_ENABLED 改为 true 即可启用。
+const GISCUS_ENABLED = false;
 ---
 
+{
+  GISCUS_ENABLED && (
 <section class="comments-section reveal" aria-label="评论与讨论">
   <div class="comments-header">
     <p class="section-kicker">读者讨论</p>
@@ -16,6 +27,8 @@
     <div class="giscus"></div>
   </div>
 </section>
+  )
+}
 
 <script>
   function getGiscusTheme(): string {

@@ -58,15 +58,19 @@ const formatDate = (d: Date) =>
                   详情 →
                 </a>
                 {
-                  hasLink(project) && (
-                    <a
-                      class="external-link"
-                      href={linkFor(project)}
-                      target="_blank"
-                      rel="noopener"
-                    >
-                      {project.data.url ? "外部 →" : "仓库 →"}
-                    </a>
+                  project.data.private && !project.data.url ? (
+                    <span class="external-link private-label">私有仓库</span>
+                  ) : (
+                    hasLink(project) && (
+                      <a
+                        class="external-link"
+                        href={linkFor(project)}
+                        target="_blank"
+                        rel="noopener"
+                      >
+                        {project.data.url ? "外部 →" : "仓库 →"}
+                      </a>
+                    )
                   )
                 }
               </span>
@@ -204,5 +208,14 @@ const formatDate = (d: Date) =>
   .external-link:hover {
     color: var(--accent);
     text-decoration: underline;
+  }
+
+  .private-label {
+    cursor: default;
+  }
+
+  .private-label:hover {
+    color: var(--text-muted);
+    text-decoration: none;
   }
 </style>
