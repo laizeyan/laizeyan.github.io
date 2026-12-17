@@ -19,6 +19,7 @@ const columns = [
     title: "订阅",
     links: [
       { href: "/rss.xml", label: "RSS" },
+      { href: "/daily/rss.xml", label: "日报 RSS" },
       { href: "/search", label: "搜索" },
     ],
   },
@@ -33,7 +34,7 @@ const columns = [
 ];
 ---
 
-<footer class="site-footer">
+<footer class="site-footer" data-pagefind-ignore>
   <div class="footer-accent-bar" aria-hidden="true"></div>
   <div class="page-container footer-inner">
     <div class="footer-brand">

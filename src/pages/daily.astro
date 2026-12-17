@@ -26,6 +26,7 @@ const formatDate = (d: Date) =>
     <p class="lead page-lead">
       每天一篇，精选社交媒体与 YouTube 上的 AI、agent、harness、GitHub
       热门 AI 项目与工具类热点，附原始来源链接。
+      <a class="daily-rss" href="/daily/rss.xml">订阅日报 RSS（全文）→</a>
     </p>
   </header>
 
@@ -75,5 +76,11 @@ const formatDate = (d: Date) =>
 
   .daily-empty a {
     color: var(--accent);
+  }
+
+  .daily-rss {
+    color: var(--accent);
+    font-size: 0.92rem;
+    white-space: nowrap;
   }
 </style>
