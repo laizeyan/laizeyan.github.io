@@ -1,6 +1,7 @@
 import rss from "@astrojs/rss";
 import { getCollection } from "astro:content";
 import { marked } from "marked";
+import { columnOf } from "../utils/columns";
 
 export async function GET(context: any) {
   const site = context.site;
@@ -10,8 +11,12 @@ export async function GET(context: any) {
 
   const items = await Promise.all(
     posts.map(async (p) => {
-      // 把正文 markdown 渲染为 HTML（全文订阅）
-      const content = await marked.parse(p.body ?? "");
+      // 主 feed：随笔/雷达全文输出；AI 日报日更，只输出摘要，
+      // 避免订阅者每天被全文推送刷屏。日报全文见 /daily/rss.xml。
+      const isDaily = columnOf(p.id) === "daily";
+      const content = isDaily
+        ? undefined
+        : await marked.parse(p.body ?? "");
       return {
         title: p.data.title,
         description: p.data.description,
@@ -30,7 +35,7 @@ export async function GET(context: any) {
 
   return rss({
     title: "Ze'Yan · 博客",
-    description: "技术文章与随笔",
+    description: "技术文章、开源雷达与随笔（AI 日报为摘要，全文订阅见 /daily/rss.xml）",
     site,
     items,
     customData: `<language>zh-cn</language>`,

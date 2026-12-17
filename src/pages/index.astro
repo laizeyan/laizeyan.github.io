@@ -53,6 +53,25 @@ const issueDate = new Date().toLocaleDateString("zh-CN", {
     <p class="lead cover-lead">
       AI 驱动的全栈工程师。这里汇集我的项目、开发利器工作台、开源热榜与深度随笔——像一本持续排印的数字杂志。
     </p>
+    {
+      latestDaily && (
+        <a class="cover-daily" href={`/blog/${latestDaily.id}`}>
+          <span class="cover-daily-kicker">最新 AI 日报</span>
+          <span class="cover-daily-date">
+            {formatDate(latestDaily.data.pubDate)}
+          </span>
+          <span class="cover-daily-title">{latestDaily.data.title}</span>
+          <span class="cover-daily-arrow" aria-hidden="true">→</span>
+        </a>
+      )
+    }
+    <p class="cover-links">
+      <a href="/projects">看项目</a>
+      <span aria-hidden="true">·</span>
+      <a href="/about">关于我</a>
+      <span aria-hidden="true">·</span>
+      <a href="/daily">全部日报</a>
+    </p>
   </section>
 
   <hr class="rule" />
@@ -132,7 +151,71 @@ const issueDate = new Date().toLocaleDateString("zh-CN", {
      COVER — MAGAZINE COVER TREATMENT
      ============================================================ */
   .cover {
-    padding: 48px 0 36px;
+    padding: 40px 0 28px;
+  }
+
+  /* 首屏最新日报入口：眉题 + 日期 + 标题行，杂志目录式 */
+  .cover-daily {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 26px;
+    padding: 14px 0;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    text-decoration: none;
+    color: var(--text);
+  }
+
+  .cover-daily-kicker {
+    font-family: var(--sans);
+    font-size: 0.72rem;
+    letter-spacing: 0.16em;
+    font-weight: 600;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+
+  .cover-daily-date {
+    font-family: var(--sans);
+    font-size: 0.8rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  .cover-daily-title {
+    font-family: var(--serif);
+    font-size: 1.05rem;
+    line-height: 1.5;
+    transition: color var(--t-base) ease;
+  }
+
+  .cover-daily:hover .cover-daily-title {
+    color: var(--accent);
+  }
+
+  .cover-daily-arrow {
+    color: var(--accent-2);
+  }
+
+  .cover-links {
+    display: flex;
+    gap: 10px;
+    margin: 14px 0 0;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+  }
+
+  .cover-links a {
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: color var(--t-base) ease;
+  }
+
+  .cover-links a:hover {
+    color: var(--accent);
   }
 
   .cover-top-rule {
