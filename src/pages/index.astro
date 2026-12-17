@@ -1,14 +1,25 @@
 ---
 import { getCollection } from "astro:content";
 import Base from "../layouts/Base.astro";
+import { columnOf } from "../utils/columns";
 
 const featuredProjects = (await getCollection("projects"))
   .filter((p) => p.data.featured)
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 
-const latestPosts = (await getCollection("blog", ({ data }) => !data.draft))
-  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
-  .slice(0, 5);
+const allPosts = (await getCollection("blog", ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+
+// 本期目录栏目混排：AI 日报日更，最多占 1 位（最新一篇），
+// 其余位置留给开源雷达与随笔，避免日报淹没首页
+const latestDaily = allPosts.find((p) => columnOf(p.id) === "daily");
+const latestOthers = allPosts
+  .filter((p) => columnOf(p.id) !== "daily")
+  .slice(0, latestDaily ? 4 : 5);
+const latestPosts = [...(latestDaily ? [latestDaily] : []), ...latestOthers].sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
 
 const formatDate = (d: Date) =>
   d.toLocaleDateString("zh-CN", {

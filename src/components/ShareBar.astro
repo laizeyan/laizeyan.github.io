@@ -1,0 +1,110 @@
+---
+// src/components/ShareBar.astro
+// 文章分享：纯链接实现，不引第三方脚本，保持站点轻量。
+interface Props {
+  title: string;
+  url: string;
+}
+
+const { title, url } = Astro.props;
+
+const xShare = `https://twitter.com/intent/tweet?text=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}`;
+const weiboShare = `https://service.weibo.com/share/share.php?url=${encodeURIComponent(url)}&title=${encodeURIComponent(title)}`;
+---
+
+<div class="share-bar" aria-label="分享本文">
+  <span class="share-label">分享</span>
+  <button class="share-btn" type="button" data-copy-link={url}>
+    复制链接
+  </button>
+  <a class="share-btn" href={xShare} target="_blank" rel="noopener">
+    X / Twitter
+  </a>
+  <a class="share-btn" href={weiboShare} target="_blank" rel="noopener">
+    微博
+  </a>
+  <span class="share-copied" role="status" aria-live="polite" hidden>
+    已复制
+  </span>
+</div>
+
+<script>
+  document.addEventListener("astro:page-load", () => {
+    document
+      .querySelectorAll<HTMLButtonElement>("[data-copy-link]")
+      .forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const link = btn.dataset.copyLink ?? window.location.href;
+          const tip = btn
+            .closest(".share-bar")
+            ?.querySelector<HTMLElement>(".share-copied");
+          try {
+            await navigator.clipboard.writeText(link);
+          } catch {
+            // 剪贴板不可用时退回手动复制
+            window.prompt("复制本文链接：", link);
+            return;
+          }
+          if (tip) {
+            tip.hidden = false;
+            window.setTimeout(() => {
+              tip.hidden = true;
+            }, 2000);
+          }
+        });
+      });
+  });
+</script>
+
+<style>
+  .share-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 40px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+  }
+
+  .share-label {
+    font-family: var(--sans);
+    font-size: 0.78rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent-2);
+    font-weight: 600;
+    margin-right: 4px;
+  }
+
+  .share-btn {
+    font: inherit;
+    font-size: 0.82rem;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+    background-color: transparent;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 5px 13px;
+    text-decoration: none;
+    cursor: pointer;
+    transition: color var(--t-base) ease, border-color var(--t-base) ease,
+      transform var(--t-base) ease;
+  }
+
+  .share-btn:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+    text-decoration: none;
+  }
+
+  .share-btn:active {
+    transform: scale(0.96);
+  }
+
+  .share-copied {
+    font-size: 0.82rem;
+    color: var(--accent-2);
+    font-weight: 600;
+  }
+</style>

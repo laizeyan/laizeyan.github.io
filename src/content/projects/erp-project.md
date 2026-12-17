@@ -2,6 +2,7 @@
 title: "erp-project：Python 企业应用（私有）"
 description: "基于 Python 的企业资源计划（ERP）系统，正在用多 Agent 协作流程推进开发。"
 repo: "https://github.com/laizeyan/erp-project"
+private: true
 tags: ["Python", "后端", "AI"]
 date: 2026-08-20
 featured: false

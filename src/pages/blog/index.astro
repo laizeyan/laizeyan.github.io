@@ -1,6 +1,7 @@
 ---
 import { getCollection } from "astro:content";
 import Base from "../../layouts/Base.astro";
+import { columnOf, columnLabel, type Column } from "../../utils/columns";
 
 const posts = (await getCollection("blog", ({ data }) => !data.draft)).sort(
   (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
@@ -9,6 +10,14 @@ const posts = (await getCollection("blog", ({ data }) => !data.draft)).sort(
 const allTags = Array.from(
   new Set(posts.flatMap((post) => post.data.tags))
 ).sort();
+
+// 栏目筛选：全部 / AI 日报 / 开源雷达 / 随笔（判定见 utils/columns.ts）
+const columns: { key: Column | "*"; label: string }[] = [
+  { key: "*", label: "全部栏目" },
+  { key: "daily", label: columnLabel.daily },
+  { key: "radar", label: columnLabel.radar },
+  { key: "essay", label: columnLabel.essay },
+];
 
 // 「加载更多」每次揭示的条数；文章超过一屏后按钮才出现
 const perPage = 8;
@@ -30,8 +39,22 @@ const formatDate = (d: Date) =>
 
   <hr class="rule" />
 
+  <div class="tag-filter reveal" role="group" aria-label="栏目筛选">
+    {
+      columns.map((col, i) => (
+        <button
+          class:list={["tag-btn", "col-btn", { active: i === 0 }]}
+          data-column={col.key}
+          type="button"
+        >
+          {col.label}
+        </button>
+      ))
+    }
+  </div>
+
   <div class="tag-filter reveal" role="group" aria-label="标签筛选">
-    <button class="tag-btn active" data-tag="*" type="button">全部</button>
+    <button class="tag-btn active" data-tag="*" type="button">全部标签</button>
     {
       allTags.map((tag) => (
         <button class="tag-btn" data-tag={tag} type="button">
@@ -44,7 +67,12 @@ const formatDate = (d: Date) =>
   <ol class="toc reveal">
     {
       posts.map((post, i) => (
-        <li class="toc-item" data-tags={post.data.tags.join(",")} data-index={i}>
+        <li
+          class="toc-item"
+          data-tags={post.data.tags.join(",")}
+          data-column={columnOf(post.id)}
+          data-index={i}
+        >
           <span class="toc-idx" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
           <time class="toc-date">{formatDate(post.data.pubDate)}</time>
           <div class="toc-main">
@@ -63,6 +91,10 @@ const formatDate = (d: Date) =>
     }
   </ol>
 
+  <p id="filter-empty" class="filter-empty" hidden>
+    这个筛选下暂时没有文章，换个栏目或标签看看吧。
+  </p>
+
   {
     posts.length > perPage && (
       <div class="more-wrap">
@@ -75,44 +107,65 @@ const formatDate = (d: Date) =>
 </Base>
 
 <script>
-  const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>(".tag-btn"));
+  const tagButtons = Array.from(
+    document.querySelectorAll<HTMLButtonElement>(".tag-btn[data-tag]")
+  );
+  const columnButtons = Array.from(
+    document.querySelectorAll<HTMLButtonElement>(".col-btn[data-column]")
+  );
   const items = Array.from(
     document.querySelectorAll<HTMLElement>(".toc-item[data-tags]")
   );
   const loadMoreBtn = document.querySelector<HTMLButtonElement>("#load-more");
+  const emptyTip = document.querySelector<HTMLElement>("#filter-empty");
 
   const perPage = 8;
   let currentTag = "*";
+  let currentColumn = "*";
   let shown = perPage;
 
+  const matches = (item: HTMLElement) => {
+    const itemTags = (item.dataset.tags || "").split(",");
+    const matchesTag = currentTag === "*" || itemTags.includes(currentTag);
+    const matchesColumn =
+      currentColumn === "*" || item.dataset.column === currentColumn;
+    return matchesTag && matchesColumn;
+  };
+
   const apply = () => {
+    // 只要启用了任一筛选，就展示全部匹配文章，不再受「加载更多」批次限制
+    // （旧逻辑把筛选与分页叠加，点「随笔」只在已加载的 8 篇里找，结果为空）
+    const filtering = currentTag !== "*" || currentColumn !== "*";
+    let visible = 0;
     items.forEach((item) => {
       const idx = Number(item.dataset.index ?? 0);
-      const itemTags = (item.dataset.tags || "").split(",");
-      const matchesTag =
-        currentTag === "*" || itemTags.includes(currentTag);
-      const within = idx < shown;
-      item.style.display = matchesTag && within ? "" : "none";
+      const show = matches(item) && (filtering || idx < shown);
+      item.style.display = show ? "" : "none";
+      if (show) visible += 1;
     });
 
-    // 按钮状态：还有未展示的条目才显示
-    const remaining = items.filter((item) => {
-      const idx = Number(item.dataset.index ?? 0);
-      const itemTags = (item.dataset.tags || "").split(",");
-      return (
-        idx >= shown &&
-        (currentTag === "*" || itemTags.includes(currentTag))
-      );
-    }).length;
+    if (emptyTip) emptyTip.hidden = visible > 0;
+
+    // 「加载更多」只在未筛选且还有未展示条目时出现
     if (loadMoreBtn) {
-      loadMoreBtn.style.display = remaining > 0 ? "" : "none";
+      loadMoreBtn.style.display =
+        !filtering && items.length > shown ? "" : "none";
     }
   };
 
-  buttons.forEach((btn) => {
+  tagButtons.forEach((btn) => {
     btn.addEventListener("click", () => {
       currentTag = btn.dataset.tag ?? "*";
-      buttons.forEach((b) => b.classList.remove("active"));
+      tagButtons.forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      apply();
+    });
+  });
+
+  columnButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      currentColumn = btn.dataset.column ?? "*";
+      columnButtons.forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
       apply();
     });
@@ -131,4 +184,10 @@ const formatDate = (d: Date) =>
      toc-desc, toc-tags, toc-idx, load-more, more-wrap — all in global.css */
 
   /* 本页特有覆写 */
+  .filter-empty {
+    color: var(--text-muted);
+    font-size: 0.98rem;
+    padding: 32px 0;
+    text-align: center;
+  }
 </style>

@@ -2,6 +2,7 @@
 title: "dotfiles：跨机器一键还原的开发环境"
 description: "用 Git 管理的整套开发环境配置：shell、Hyprland 桌面、Neovim、终端与工具链，install.sh 一键导入，私密内容自动剥离。"
 repo: "https://github.com/laizeyan/dotfiles"
+private: true
 tags: ["配置", "Linux", "工具"]
 date: 2026-09-03
 featured: true
