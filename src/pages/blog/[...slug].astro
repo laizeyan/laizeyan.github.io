@@ -29,8 +29,11 @@ const nextPost = index < allPosts.length - 1 ? allPosts[index + 1] : null;
 
 // 相关文章：共享标签 + 同栏目 + 时效衰减综合加权，取 3 篇。
 // 旧逻辑只看标签重合数，日报会推荐两个月前的旧雷达；
-// 现在时效分最高 3 分、约 45 天半衰，同栏目 +2，每个共享标签 +2，
-// 近期文章自然靠前；无标签重合时用近期同栏目/全站文章补满 3 篇。
+// 时效分最高 5 分、约 45 天半衰，同栏目 +2，每个共享标签 +1.5：
+// 2026-12-19 实测旧权重（时效 3 分、标签 +2）下，12-17 日报仍推荐
+// 10 月的雷达 Vol.03/02/01 而非最新 Vol.09——两个共享标签（4 分）
+// 压过了时效差。新权重下 Vol.09 约 5.9 分 > Vol.03 约 4.3 分。
+// 无标签重合时用近期同栏目/全站文章补满 3 篇。
 const related = (() => {
   const myColumn = columnOf(post.id);
   const myTags = new Set(post.data.tags);
@@ -43,9 +46,9 @@ const related = (() => {
         0,
         (now - p.data.pubDate.valueOf()) / 86_400_000
       );
-      const recency = 3 * Math.exp(-ageDays / 45);
+      const recency = 5 * Math.exp(-ageDays / 45);
       const sameColumn = columnOf(p.id) === myColumn ? 2 : 0;
-      return { post: p, shared, score: shared * 2 + sameColumn + recency };
+      return { post: p, shared, score: shared * 1.5 + sameColumn + recency };
     })
     .sort((a, b) => {
       if (b.score !== a.score) return b.score - a.score;
